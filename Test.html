@@ -177,11 +177,11 @@
   // Попередньо завантажуємо всі 4 текстури
 					for (let i = 0; i < texturesE.length; i++)
 					{
-						textureECache[i] = await viewer.createTexture(texturesE[i]);
+						textureECache[i] = texturesE[i] ? await viewer.createTexture(texturesE[i]) : null;
 					}
 					for (let i = 0; i < normalTexturesE.length; i++)
 					{
-						normalTextureECache[i] = await viewer.createTexture(normalTexturesE[i]);
+						normalTextureECache[i] = normalTexturesE[i] ? await viewer.createTexture(normalTexturesE[i]) : null;
 					}
 
   // Початковий варіант
@@ -194,23 +194,9 @@
 					if (!externalMaterial || !internalMaterial) return;
 
   // Зміна текстури першого матеріалу
-					if (textureECache[index])
-					{
-						externalMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureECache[index]);
-					}
-					else
-					{
-						externalMaterial.pbrMetallicRoughness.baseColorTexture = null;
-					}
+					externalMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureECache[index]);
+					externalMaterial.normalTexture.setTexture(normalTextureECache[index]);
 					
-					if (normalTextureECache[index])
-					{
-						externalMaterial.normalTexture.setTexture(normalTextureECache[index]);
-					}
-					else
-					{
-						externalMaterial.normalTexture = null;
-					}
 					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsE[index]);
 					
   // Зміна кольору другого матеріалу
