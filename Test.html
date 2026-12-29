@@ -119,8 +119,8 @@
 					});
 				});
 // Назви матеріалів у GLB
-				const TEXTURE_MATERIAL = "PVC1-CL";
-				const COLOR_MATERIAL = "PVC1-L";
+				const EXTERNAL_MATERIAL = "PVC1-CL";
+				const INTERNAL_MATERIAL = "PVC1-L";
 
 // Чотири текстури
 				const texturesO =
@@ -138,7 +138,7 @@
 					[1, 1, 1, 1],
 					[1, 1, 1, 1]
 				];
-				const normalTextures =
+				const normalTexturesO =
 				[
 					null,
 					"Profile_N.png",
@@ -153,22 +153,22 @@
 					[0.18, 0.063, 0.039, 1]
 				];
 
-				let textureMaterial;
-				let colorMaterial;
+				let externalMaterial;
+				let internalMaterial;
 
 // Кеш завантажених текстур
-				const textureCache = [];
-				const normalTextureCache = [];
+				const textureOCache = [];
+				const normalTextureOCache = [];
 
 // Чекаємо завантаження моделі
 				viewer.addEventListener("load", async () =>
 				{
 
-					textureMaterial = viewer.model.getMaterialByName(TEXTURE_MATERIAL);
+					externalMaterial = viewer.model.getMaterialByName(EXTERNAL_MATERIAL);
 
-					colorMaterial = viewer.model.getMaterialByName(COLOR_MATERIAL);
+					internalMaterial = viewer.model.getMaterialByName(INTERNAL_MATERIAL);
 
-					if (!textureMaterial || !colorMaterial)
+					if (!externalMaterial || !internalMaterial)
 					{
 						console.error("Не знайдено потрібні матеріали!");
 						return;
@@ -177,11 +177,11 @@
   // Попередньо завантажуємо всі 4 текстури
 					for (let i = 0; i < texturesO.length; i++)
 					{
-						textureCache[i] = await viewer.createTexture(texturesO[i]);
+						textureOCache[i] = await viewer.createTexture(texturesO[i]);
 					}
-					for (let i = 0; i < normalTextures.length; i++)
+					for (let i = 0; i < normalTexturesO.length; i++)
 					{
-						normalTextureCache[i] = await viewer.createTexture(normalTextures[i]);
+						normalTextureOCache[i] = await viewer.createTexture(normalTexturesO[i]);
 					}
 
   // Початковий варіант
@@ -191,30 +191,30 @@
 // Зміна варіанта
 				async function setVariant(index)
 				{
-					if (!textureMaterial || !colorMaterial) return;
+					if (!externalMaterial || !internalMaterial) return;
 
   // Зміна текстури першого матеріалу
-					if (textureCache[index])
+					if (textureOCache[index])
 					{
-						textureMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureCache[index]);
+						externalMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureOCache[index]);
 					}
 					else
 					{
-						textureMaterial.pbrMetallicRoughness.baseColorTexture = null;
+						externalMaterial.pbrMetallicRoughness.baseColorTexture = null;
 					}
 					
-					if (normalTextureCache[index])
+					if (normalTextureOCache[index])
 					{
-						textureMaterial.normalTexture.setTexture(normalTextureCache[index]);
+						externalMaterial.normalTexture.setTexture(normalTextureOCache[index]);
 					}
 					else
 					{
-						textureMaterial.normalTexture = null;
+						externalMaterial.normalTexture = null;
 					}
-					textureMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsO[index]);
+					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsO[index]);
 					
   // Зміна кольору другого матеріалу
-					colorMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
+					internalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
 				}
 			</script>
 		</div>
