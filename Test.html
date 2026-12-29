@@ -123,7 +123,7 @@
 				const INTERNAL_MATERIAL = "PVC1-L";
 
 // Чотири текстури
-				const texturesO =
+				const texturesE =
 				[
 					null,
 					"GO.jpg",
@@ -138,7 +138,7 @@
 					[1, 1, 1, 1],
 					[1, 1, 1, 1]
 				];
-				const normalTexturesO =
+				const normalTexturesE =
 				[
 					null,
 					"Profile_N.png",
@@ -157,8 +157,8 @@
 				let internalMaterial;
 
 // Кеш завантажених текстур
-				const textureOCache = [];
-				const normalTextureOCache = [];
+				const textureECache = [];
+				const normalTextureECache = [];
 
 // Чекаємо завантаження моделі
 				viewer.addEventListener("load", async () =>
@@ -175,13 +175,13 @@
 					}
 
   // Попередньо завантажуємо всі 4 текстури
-					for (let i = 0; i < texturesO.length; i++)
+					for (let i = 0; i < texturesE.length; i++)
 					{
-						textureOCache[i] = await viewer.createTexture(texturesO[i]);
+						textureECache[i] = await viewer.createTexture(texturesE[i]);
 					}
-					for (let i = 0; i < normalTexturesO.length; i++)
+					for (let i = 0; i < normalTexturesE.length; i++)
 					{
-						normalTextureOCache[i] = await viewer.createTexture(normalTexturesO[i]);
+						normalTextureECache[i] = await viewer.createTexture(normalTexturesE[i]);
 					}
 
   // Початковий варіант
@@ -194,18 +194,18 @@
 					if (!externalMaterial || !internalMaterial) return;
 
   // Зміна текстури першого матеріалу
-					if (textureOCache[index])
+					if (textureECache[index])
 					{
-						externalMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureOCache[index]);
+						externalMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureECache[index]);
 					}
 					else
 					{
 						externalMaterial.pbrMetallicRoughness.baseColorTexture = null;
 					}
 					
-					if (normalTextureOCache[index])
+					if (normalTextureECache[index])
 					{
-						externalMaterial.normalTexture.setTexture(normalTextureOCache[index]);
+						externalMaterial.normalTexture.setTexture(normalTextureECache[index]);
 					}
 					else
 					{
