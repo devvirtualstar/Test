@@ -88,7 +88,7 @@
 				touch-action="pan-y"
 				shadow-intensity="1"
 				shadow-softness="0.8"
-				environment-image="ENV512.hdr"
+				environment-image="ENV512WB.hdr"
 				exposure="0.85"
 				ar
 				ar-modes="webxr scene-viewer quick-look"
@@ -123,16 +123,29 @@
 				const COLOR_MATERIAL = "PVC1-L";
 
 // Чотири текстури
-				const textures =
+				const texturesO =
 				[
-					"w.png",
+					null,
 					"GO.jpg",
 					"M.jpg",
 					"N.jpg"
 				];
 
-// Чотири кольори
-				const colors =
+				const colors0 =
+				[
+					[0.95, 0.95, 0.95, 1],
+					[1, 1, 1, 1],
+					[1, 1, 1, 1],
+					[1, 1, 1, 1]
+				];
+				const normalTextures =
+				[
+					null,
+					"Profile_N.png",
+					"Profile_N.png",
+					"Profile_N.png"
+				];
+				const colorsI =
 				[
 					[0.95, 0.95, 0.95, 1],
 					[0.239, 0.086, 0.027, 1],
@@ -145,6 +158,7 @@
 
 // Кеш завантажених текстур
 				const textureCache = [];
+				const normalTextureCache = [];
 
 // Чекаємо завантаження моделі
 				viewer.addEventListener("load", async () =>
@@ -161,9 +175,13 @@
 					}
 
   // Попередньо завантажуємо всі 4 текстури
-					for (let i = 0; i < textures.length; i++)
+					for (let i = 0; i < texturesO.length; i++)
 					{
-						textureCache[i] = await viewer.createTexture(textures[i]);
+						textureCache[i] = await viewer.createTexture(texturesO[i]);
+					}
+					for (let i = 0; i < normalTextures.length; i++)
+					{
+						normalTextureCache[i] = await viewer.createTexture(normalTextures[i]);
 					}
 
   // Початковий варіант
@@ -176,10 +194,27 @@
 					if (!textureMaterial || !colorMaterial) return;
 
   // Зміна текстури першого матеріалу
-					textureMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureCache[index]);
-
+					if (textureCache[index])
+					{
+						textureMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureCache[index]);
+					}
+					else
+					{
+						textureMaterial.pbrMetallicRoughness.baseColorTexture = null;
+					}
+					
+					if (normalTextureCache[index])
+					{
+						textureMaterial.normalTexture.setTexture(normalTextureCache[index]);
+					}
+					else
+					{
+						textureMaterial.normalTexture = null;
+					}
+					colorMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsO[index]);
+					
   // Зміна кольору другого матеріалу
-					colorMaterial.pbrMetallicRoughness.setBaseColorFactor(colors[index]);
+					colorMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
 				}
 			</script>
 		</div>
