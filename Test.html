@@ -194,11 +194,9 @@
 					if (!externalMaterial || !internalMaterial) return;
 
   // Зміна текстури першого матеріалу
-					externalMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureECache[index]);
-					externalMaterial.normalTexture.setTexture(normalTextureECache[index]);
-					
+					externalMaterial.pbrMetallicRoughness.baseColorTexture?.setTexture(textureECache[index]);
+					externalMaterial.normalTexture?.setTexture(normalTextureECache[index]);
 					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsE[index]);
-					
   // Зміна кольору другого матеріалу
 					internalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
 				}
