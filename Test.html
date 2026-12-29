@@ -1,128 +1,187 @@
 <!DOCTYPE html>
 <html lang="uk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<script type="module"
-src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js">
-</script>
+		<script type="module"
+			src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js">
+		</script>
 
-<style>
-  body {
-    margin: 0;
-    background: #eeeeee;
-    font-family: Arial, sans-serif;
-    text-align: center;
-  }
+		<style>
+			body
+			{
+				margin: 0;
+				padding: 20px;
+				background: #eeeeee;
+				font-family: Arial, sans-serif;
+				text-align: center;
+				background: #f0f0f0;
+			}
+			.container
+			{
+				max-width: 1000px;
+				margin: auto;
+			}
+			
+			h2
+			{
+				text-align: center;
+			}
 
-  model-viewer {
-    width: 100%;
-    height: 70vh;
-    background: #eeeeee;
-  }
+			model-viewer
+			{
+				width: 100%;
+				height: 65vh;
+				min-height: 350px;
+				background: #e5e5e5;
+				border-radius: 12px;
+			}
 
-  .controls {
-    padding: 15px;
-  }
+			.menu
+			{
+				display: flex;
+				justify-content: center;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin: 15px 0;
+			}
 
-  button {
-    padding: 12px 20px;
-    margin: 5px;
-    cursor: pointer;
-  }
-</style>
-</head>
+			.menu button
+			{
+				padding: 12px 20px;
+				border: 1px solid #aaa;
+				border-radius: 8px;
+				cursor: pointer;
+				background: white;
+				font-size: 14px;
+			}
 
-<body>
+			.menu button.active
+			{
+				background: #333;
+				color: white;
+			}
+			
+			.ar-button
+			{
+				display: block;
+				margin: 15px auto;
+				padding: 14px 35px;
+				border: none;
+				border-radius: 8px;
+				background: #1877d2;
+				color: white;
+				font-size: 16px;
+				cursor: pointer;
+			}
+		</style>
+	</head>
 
-<model-viewer
-  id="viewer"
-  src="SOFTLINE70.glb"
-  camera-controls
-  shadow-intensity="1"
-  environment-image="neutral"
-  ar
-  ar-modes="webxr scene-viewer quick-look">
-</model-viewer>
+	<body>
+		<div class="container">
+			<h2>SOFTLINE 70</h2>
+			<model-viewer
+				id="viewer"
+				src="SOFTLINE70.glb"
+				camera-controls
+				touch-action="pan-y"
+				shadow-intensity="1"
+				shadow-softness="0.8"
+				environment-image="ENV512.hdr"
+				exposure="0.85"
+				ar
+				ar-modes="webxr scene-viewer quick-look"
+				ar-placement="floor"
+				ar-scale="auto">
+			    <button slot="ar-button" class="ar-button">
+					Переглянути в AR
+				</button>
+			</model-viewer>
 
-<div class="controls">
-  <h3>Вибір матеріалів</h3>
+			<div class="menu">
+				<button onclick="setVariant(0)">Білий</button>
+				<button onclick="setVariant(1)">Золотий Дуб</button>
+				<button onclick="setVariant(2)">Махагон</button>
+				<button onclick="setVariant(3)">Волоський Горіх</button>
+			</div>
 
-  <button onclick="setVariant(0)">Білий</button>
-  <button onclick="setVariant(1)">Золотий Дуб</button>
-  <button onclick="setVariant(2)">Махагон</button>
-  <button onclick="setVariant(3)">Волоський Горіх</button>
-</div>
-
-<script>
-const viewer = document.querySelector("#viewer");
-
+			<script>
+				const viewer = document.querySelector("#viewer");
+				const buttons = document.querySelectorAll(".menu button");
+				
+				buttons.forEach(button =>
+				{
+					button.addEventListener("click", () =>
+					{
+						buttons.forEach(b => b.classList.remove("active"));
+						button.classList.add("active");
+					});
+				});
 // Назви матеріалів у GLB
-const TEXTURE_MATERIAL = "PVC1-CL";
-const COLOR_MATERIAL = "PVC1-L";
+				const TEXTURE_MATERIAL = "PVC1-CL";
+				const COLOR_MATERIAL = "PVC1-L";
 
 // Чотири текстури
-const textures = [
-  "",
-  "GO.jpg",
-  "M.jpg",
-  "N.jpg"
-];
+				const textures =
+				[
+					"GO.jpg",
+					"GO.jpg",
+					"M.jpg",
+					"N.jpg"
+				];
 
 // Чотири кольори
-const colors = [
-  [1.00, 1.00, 1.00, 1],
-  [0.239, 0.086, 0.027, 1],
-  [0.055, 0.012, 0.012, 1],
-  [0.18, 0.063, 0.039, 1]
-];
+				const colors =
+				[
+					[0.95, 0.95, 0.95, 1],
+					[0.239, 0.086, 0.027, 1],
+					[0.055, 0.012, 0.012, 1],
+					[0.18, 0.063, 0.039, 1]
+				];
 
-let textureMaterial;
-let colorMaterial;
+				let textureMaterial;
+				let colorMaterial;
 
 // Кеш завантажених текстур
-const textureCache = [];
+				const textureCache = [];
 
 // Чекаємо завантаження моделі
-viewer.addEventListener("load", async () => {
+				viewer.addEventListener("load", async () =>
+				{
 
-  textureMaterial =
-    viewer.model.getMaterialByName(TEXTURE_MATERIAL);
+					textureMaterial = viewer.model.getMaterialByName(TEXTURE_MATERIAL);
 
-  colorMaterial =
-    viewer.model.getMaterialByName(COLOR_MATERIAL);
+					colorMaterial = viewer.model.getMaterialByName(COLOR_MATERIAL);
 
-  if (!textureMaterial || !colorMaterial) {
-    console.error("Не знайдено потрібні матеріали!");
-    return;
-  }
+					if (!textureMaterial || !colorMaterial)
+					{
+						console.error("Не знайдено потрібні матеріали!");
+						return;
+					}
 
   // Попередньо завантажуємо всі 4 текстури
-  for (let i = 0; i < textures.length; i++) {
-    textureCache[i] = await viewer.createTexture(textures[i]);
-  }
+					for (let i = 0; i < textures.length; i++)
+					{
+						textureCache[i] = await viewer.createTexture(textures[i]);
+					}
 
   // Початковий варіант
-  await setVariant(0);
-
-});
+					await setVariant(0);
+				});
 
 // Зміна варіанта
-async function setVariant(index) {
-
-  if (!textureMaterial || !colorMaterial) return;
+				async function setVariant(index)
+				{
+					if (!textureMaterial || !colorMaterial) return;
 
   // Зміна текстури першого матеріалу
-  textureMaterial.pbrMetallicRoughness
-    .baseColorTexture.setTexture(textureCache[index]);
+					textureMaterial.pbrMetallicRoughness.baseColorTexture.setTexture(textureCache[index]);
 
   // Зміна кольору другого матеріалу
-  colorMaterial.pbrMetallicRoughness
-    .setBaseColorFactor(colors[index]);
-
-}
-</script>
-
-</body>
+					colorMaterial.pbrMetallicRoughness.setBaseColorFactor(colors[index]);
+				}
+			</script>
+		</div>
+	</body>
 </html>
