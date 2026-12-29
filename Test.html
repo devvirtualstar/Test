@@ -193,12 +193,13 @@
 					}
 					for (let i = 0; i < normalTexturesE.length; i++)
 					{
-						normalTextureECache[i] = normalTexturesE[i] ? await viewer.createTexture(normalTexturesE[i]) : null;
-						const threeMaterial = material[Object.getOwnPropertySymbols(material).find(s => s.description === 'material')];
-						if (threeMaterial && threeMaterial.normalMap)
+						if(normalTexturesE[i])
 						{
-							threeMaterial.normalMap.colorSpace = 'srgb-linear'; // або '' (NoColorSpace у нових версіях Three.js)
-							threeMaterial.normalMap.needsUpdate = true;
+							normalTextureECache[i] = await viewer.createTexture(normalTexturesE[i]);
+						}
+						else
+						{
+							normalTextureECache[i] =  null;
 						}
 					}
 
