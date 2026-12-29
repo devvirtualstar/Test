@@ -247,6 +247,21 @@
 					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsE[index]);
   // Зміна кольору другого матеріалу
 					internalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
+
+					if (index > 0)
+					{
+						const sceneSym = Object.getOwnPropertySymbols(viewer).find(s => s.description === 'scene');
+						if (sceneSym && viewer[sceneSym])
+						{
+							viewer[sceneSym].traverse(obj =>
+							{
+									if (obj.isMesh && obj.geometry && obj.geometry.attributes.tangent)
+									{
+										obj.geometry.deleteAttribute('tangent');
+									}
+							});
+						}
+					}
 				}
 				function setExposure(value)
 				{
