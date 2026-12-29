@@ -131,9 +131,9 @@
 					"N.jpg"
 				];
 
-				const colors0 =
+				const colorsE =
 				[
-					[0.95, 0.95, 0.95, 1],
+					[1, 1, 1, 1],
 					[1, 1, 1, 1],
 					[1, 1, 1, 1],
 					[1, 1, 1, 1]
@@ -147,7 +147,7 @@
 				];
 				const colorsI =
 				[
-					[0.95, 0.95, 0.95, 1],
+					[1, 1, 1, 1],
 					[0.239, 0.086, 0.027, 1],
 					[0.055, 0.012, 0.012, 1],
 					[0.18, 0.063, 0.039, 1]
@@ -211,7 +211,7 @@
 					{
 						externalMaterial.normalTexture = null;
 					}
-					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsO[index]);
+					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsE[index]);
 					
   // Зміна кольору другого матеріалу
 					internalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
