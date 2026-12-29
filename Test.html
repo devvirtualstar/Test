@@ -172,6 +172,18 @@
 				const textureECache = [];
 				const normalTextureECache = [];
 
+// Допоміжна функція для виправлення colorSpace карти нормалей
+				function fixNormalMapColorSpace(mvTexture)
+				{
+					if (!mvTexture || !mvTexture.source) return;
+					const sym = Object.getOwnPropertySymbols(mvTexture.source).find(s => s.description === "threeTexture");
+					const threeTex = sym ? mvTexture.source[sym] : null;
+					if (threeTex)
+					{
+						threeTex.colorSpace = ""; // Лінійний простір без конвертації (THREE.NoColorSpace)
+						threeTex.needsUpdate = true;
+					}
+				}
 // Чекаємо завантаження моделі
 				viewer.addEventListener("load", async () =>
 				{
