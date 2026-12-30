@@ -3,9 +3,8 @@
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-
 		<script type="module"
-			src="https://cdn.jsdelivr.net/npm/@google/model-viewer@latest/dist/model-viewer.min.js">
+			src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js">
 		</script>
 
 		<style>
@@ -38,7 +37,7 @@
 				border-radius: 12px;
 			}
 
-			.menu
+			.menuC
 			{
 				display: flex;
 				justify-content: center;
@@ -47,7 +46,7 @@
 				margin: 15px 0;
 			}
 
-			.menu button
+			.menuC button
 			{
 				padding: 12px 20px;
 				border: 1px solid #aaa;
@@ -57,7 +56,32 @@
 				font-size: 14px;
 			}
 
-			.menu button.active
+			.menuC button.active
+			{
+				background: #333;
+				color: white;
+			}
+			
+			.menuE
+			{
+				display: flex;
+				justify-content: center;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin: 15px 0;
+			}
+
+			.menuE button
+			{
+				padding: 12px 20px;
+				border: 1px solid #aaa;
+				border-radius: 8px;
+				cursor: pointer;
+				background: white;
+				font-size: 14px;
+			}
+
+			.menuE button.active
 			{
 				background: #333;
 				color: white;
@@ -84,7 +108,6 @@
 			<model-viewer
 				id="viewer"
 				src="SOFTLINE70.glb"
-				tone-mapping="aces"
 				camera-controls
 				touch-action="pan-y"
 				shadow-intensity="1"
@@ -100,34 +123,39 @@
 				</button>
 			</model-viewer>
 
-			<div class="menu">
+			<div class="menuC">
 				<button onclick="setVariant(0)">Білий</button>
 				<button onclick="setVariant(1)">Золотий Дуб</button>
 				<button onclick="setVariant(2)">Махагон</button>
 				<button onclick="setVariant(3)">Волоський Горіх</button>
 			</div>
-			<div class="menu">
-				<button onclick="setExposure(0.1)">0.1</button>
-				<button onclick="setExposure(0.2)">0.2</button>
-				<button onclick="setExposure(0.3)">0.3</button>
-				<button onclick="setExposure(0.4)">0.4</button>
-				<button onclick="setExposure(0.5)">0.5</button>
-    			<button onclick="setExposure(0.6)">0.6</button>
-    			<button onclick="setExposure(0.7)">0.7</button>
-    			<button onclick="setExposure(0.8)">0.8</button>
-				<button onclick="setExposure(0.9)">0.9</button>
-    			<button onclick="setExposure(1.2)">1.2</button>
+			
+			<div class="menuE">
+				<button onclick="setExposure(-0.05)">-</button>
+				<button onclick="setExposure(0.05)">+</button>
 			</div>
 
 			<script>
+				const exposure = 1;
 				const viewer = document.querySelector("#viewer");
-				const buttons = document.querySelectorAll(".menu button");
+				const buttonsC = document.querySelectorAll(".menuC button");
 				
-				buttons.forEach(button =>
+				buttonsC.forEach(button =>
 				{
 					button.addEventListener("click", () =>
 					{
-						buttons.forEach(b => b.classList.remove("active"));
+						buttonsC.forEach(b => b.classList.remove("active"));
+						button.classList.add("active");
+					});
+				});
+				
+				const buttonsE = document.querySelectorAll(".menuE button");
+				
+				buttonsE.forEach(button =>
+				{
+					button.addEventListener("click", () =>
+					{
+						buttonsE.forEach(b => b.classList.remove("active"));
 						button.classList.add("active");
 					});
 				});
@@ -173,18 +201,6 @@
 				const textureECache = [];
 				const normalTextureECache = [];
 
-// Допоміжна функція для виправлення colorSpace карти нормалей
-				function fixNormalMapColorSpace(mvTexture)
-				{
-					if (!mvTexture || !mvTexture.source) return;
-					const sym = Object.getOwnPropertySymbols(mvTexture.source).find(s => s.description === "threeTexture");
-					const threeTex = sym ? mvTexture.source[sym] : null;
-					if (threeTex)
-					{
-						threeTex.colorSpace = ""; // Лінійний простір без конвертації (THREE.NoColorSpace)
-						threeTex.needsUpdate = true;
-					}
-				}
 // Чекаємо завантаження моделі
 				viewer.addEventListener("load", async () =>
 				{
@@ -204,18 +220,7 @@
 					{
 						textureECache[i] = texturesE[i] ? await viewer.createTexture(texturesE[i]) : null;
 					}
-					/*for (let i = 0; i < normalTexturesE.length; i++)
-					{
-						if(normalTexturesE[i])
-						{
-							normalTextureECache[i] = await viewer.createTexture(normalTexturesE[i]);
-						}
-						else
-						{
-							normalTextureECache[i] =  null;
-						}
-					}*/
-					/*let cachedProfileNormal = null;
+					let cachedProfileNormal = null;
 					for (let i = 0; i < normalTexturesE.length; i++)
 					{
 						if (normalTexturesE[i])
@@ -230,7 +235,7 @@
 						{
 							normalTextureECache[i] = null;
 						}
-					}*/
+					}
   // Початковий варіант
 					await setVariant(0);
 				});
@@ -242,30 +247,18 @@
 
   // Зміна текстури першого матеріалу
 					externalMaterial.pbrMetallicRoughness.baseColorTexture?.setTexture(textureECache[index]);
-					//externalMaterial.normalTexture?.setTexture(normalTextureECache[index]);
-					//fixNormalMapColorSpace(normalTextureECache[index]);
+					externalMaterial.normalTexture?.setTexture(normalTextureECache[index]);
 					externalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsE[index]);
   // Зміна кольору другого матеріалу
 					internalMaterial.pbrMetallicRoughness.setBaseColorFactor(colorsI[index]);
-
-					if (index > 0)
-					{
-						const sceneSym = Object.getOwnPropertySymbols(viewer).find(s => s.description === 'scene');
-						if (sceneSym && viewer[sceneSym])
-						{
-							viewer[sceneSym].traverse(obj =>
-							{
-									if (obj.isMesh && obj.geometry && obj.geometry.attributes.tangent)
-									{
-										obj.geometry.deleteAttribute('tangent');
-									}
-							});
-						}
-					}
 				}
 				function setExposure(value)
 				{
-    				viewer.exposure = value;
+    				viewer.exposure = viewer.exposure + value;
+					if (viewer.exposure < 0.6)
+						viewer.exposure = 0.6;
+					if (viewer.exposure > 1.4)
+						viewer.exposure = 1.4;
 				}
 			</script>
 		</div>
